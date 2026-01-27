@@ -1,10 +1,10 @@
 # dotfiles
 
-Configs for different basic programs
+Configs for different basic programs.
 
 ## Neovim
 
-Completely Lua-based nvim configuration, based on this 
+(Almost) completely Lua-written nvim configuration, based on this 
 repo: https://github.com/AlariCode/purpleschool-neovim
 
 ### LaTeX Luasnip snippets
@@ -15,16 +15,21 @@ Gilles Castel's article https://castel.dev/post/lecture-notes-1/.
 Instead of python-based Ultisnips, I use Luasnip for the faster 
 operations. 
 
-**Frac snippet** 
+**Frac snippets.** 
 There is a built-in parenthesis parser in Lua which works 
 via regular expressions, so to achieve the 
 Castel's expansion logic
 
 `//	→	\frac{}{}`
+
 `3/	→	\frac{3}{}`
+
 `4\pi^2/	→	\frac{4\pi^2}{}`
+
 `(1 + 2 + 3)/	→	\frac{1 + 2 + 3}{}`
+
 `(1+(2+3)/)	→	(1 + \frac{2+3}{})`
+
 `(1 + (2+3))/	→	\frac{1 + (2+3)}{}`
 
 you need the following three snippets:
