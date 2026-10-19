@@ -1,8 +1,5 @@
 local postfix = require("luasnip.extras.postfix").postfix
-local in_mathzone = function()
-	-- The `in_mathzone` function requires the VimTeX plugin
-	return vim.fn["vimtex#syntax#in_mathzone"]() == 1
-end
+local in_mathzone = require("mathzone").in_mathzone
 
 
 
@@ -94,7 +91,7 @@ s(
          -- извлечение строки до первого пробела ИЛИ до первого доллара
         trig = "([^%$%s]+)bar",
         wordTrig = false,
-        regTrig = true,
+        trigEngine = "pattern",
         name = "bar",
         snippetType="autosnippet",
         condition = in_mathzone,
@@ -112,7 +109,7 @@ s(
       {
         trig = "(%b())/",
         wordTrig = false,
-        regTrig = true,
+        trigEngine = "pattern",
         name = "skobkofrac",
         snippetType="autosnippet",
         condition = in_mathzone,
@@ -137,10 +134,12 @@ s({  trig = "//",
 
 s(
       {
-        --trig = "(%S+)bar", -- извлечение строки до первого пробела (S+) ИЛИ до первого доллара
-        trig = "([^%$%s]+)/",
+        -- числитель: буквы, цифры, \команды, ^, _, {}, ., ' (без скобок, =, +, - и т.п.)
+        -- x/ -> \frac{x}{}, \alpha_1/ -> \frac{\alpha_1}{}, x^{2}/ -> \frac{x^{2}}{}
+        -- последний символ не "{", чтобы / в пустом знаменателе не создавал вложенную дробь
+        trig = "([%w\\^_{}%.']*[%w}%.'])/",
         wordTrig = false,
-        regTrig = true,
+        trigEngine = "pattern",
         name = "ful text frac",
         snippetType="autosnippet",
         condition = in_mathzone,

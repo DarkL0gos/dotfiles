@@ -1,61 +1,13 @@
---local ls = require("luasnip")
---local s = ls.snippet
-
--- Include this `in_mathzone` function at the start of a snippets file...
-local in_mathzone = function()
-	-- The `in_mathzone` function requires the VimTeX plugin
-	return vim.fn["vimtex#syntax#in_mathzone"]() == 1
-end
-
---local LS_SELECT_RAW = require("luasnip.LS_SELECT_RAW")
-
-local in_context = function()
-	return vim.fn["vimtex#syntax#in_comment"]() == 1
-end
--- Then pass the table `{condition = in_mathzone}` to any snippet you want to
--- expand only in math contexts.
-
+-- Условия и хелперы: ~/.config/nvim/lua/mathzone.lua
+local mz = require("mathzone")
+local in_mathzone = mz.in_mathzone
 local line_begin = require("luasnip.extras.expand_conditions").line_begin
-
-local get_visual = function(args, parent)
-	if #parent.snippet.env.LS_SELECT_RAW > 0 then
-		return sn(nil, i(1, parent.snippet.env.LS_SELECT_RAW))
-	else -- If LS_SELECT_RAW is empty, return a blank insert node
-		return sn(nil, i(1))
-	end
-end
-
-
---function M.retrieve(is_math)
---  local utils = require("luasnip-latex-snippets.util.utils")
---  local pipe = utils.pipe
-
---  local s = ls.extend_decorator.apply(ls.snippet, {
---    wordTrig = false,
---    trigEngine = "pattern",
---    condition = pipe({ is_math }),
---  }) --[[@as function]]
-
-
- 
-  
-
-
-
---local f = function(args, snip)
---	local res, env = {}, snip.env
---	for _, val in ipairs(env.LS_SELECT_RAW) do
---		table.insert(res, val)
---	end
---	return res
---end
 return {
 
 
 	-- Greek letters (only in math mode)
 
-	s({ trig = "alp", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, 
-    { t("\\alpha") }),
+	s({ trig = "alp", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\alpha") }),
 	s({ trig = "bet", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\beta") }),
 	s({ trig = "gam", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\gamma") }),
 	s({ trig = "Gam", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\Gamma") }),
@@ -64,6 +16,7 @@ return {
 	s({ trig = "sig", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\sigma") }),
 	s({ trig = "Sig", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\Sigma") }),
 	s({ trig = "lam", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\lambda") }),
+	s({ trig = "Lam", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\Lambda") }),
 	s({ trig = "del", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\delta") }),
 	s({ trig = "Del", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\Delta") }),
     s({ trig = "ome", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\omega") }),
@@ -71,53 +24,57 @@ return {
     s({ trig = "tau", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\tau") }),
     s({ trig = "rho", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\rho") }),
     s({ trig = "mu", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\mu") }),
-
+    s({ trig = "nu", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\nu") }), 
 	-- Logic operators
 
-	s({ trig = "=>", snippetType = "autosnippet", wordTrig = false }, { t("\\implies") }),
-	s({ trig = "→", snippetType = "autosnippet", wordTrig = false }, { t("$\\Rightarrow$") }),
-	s({ trig = "←→", snippetType = "autosnippet", wordTrig = false }, { t("$\\Righlefttarrow$") }),
-	s({ trig = "==", snippetType = "autosnippet", wordTrig = false }, { t("$\\equiv$") }),
-	s({ trig = "!=", snippetType = "autosnippet", wordTrig = false }, { t("$\\neq$") }),
-	s({ trig = "iff", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone}, { t("\\iff") }),
-    s({ trig = "::", snippetType = "autosnippet", wordTrig = false}, { t("\\colon")}),
+	s({ trig = "=>", snippetType = "autosnippet", wordTrig = false, condition = mz.math_no_backslash }, { t("\\implies") }),
+	s({ trig = "→", snippetType = "autosnippet", wordTrig = false, condition = mz.math_no_backslash }, { t("\\Rightarrow") }),
+	s({ trig = "→", snippetType = "autosnippet", wordTrig = false, condition = mz.text_no_backslash }, { t("$\\Rightarrow$") }),
+	s({ trig = "←→", snippetType = "autosnippet", wordTrig = false, condition = mz.math_no_backslash, priority = 1100 }, { t("\\Leftrightarrow") }),
+	s({ trig = "←→", snippetType = "autosnippet", wordTrig = false, condition = mz.text_no_backslash, priority = 1100 }, { t("$\\Leftrightarrow$") }),
+	s({ trig = "==", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\equiv") }),
+	s({ trig = "==", snippetType = "autosnippet", wordTrig = false, condition = function() return not in_mathzone() end }, { t("$\\equiv$") }),
+	s({ trig = "!=", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\neq") }),
+	s({ trig = "!=", snippetType = "autosnippet", wordTrig = false, condition = function() return not in_mathzone() end }, { t("$\\neq$") }),
+	s({ trig = "iff", snippetType = "autosnippet", wordTrig = false, condition = mz.math_no_backslash }, { t("\\iff") }),
+    s({ trig = "::", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\colon")}),
 	
     -- Functions
-    s({ trig = "pi", name = "pi", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone}, {t("\\pi")}),
-    s({ trig = "sin", name = "sin", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone}, {t("\\sin")}),
-    s({ trig = "tan", name = "tan" , snippetType = "autosnippet", wordTrig = false, condition = in_mathzone}, {t("\\tan")}),
-    s({ trig = "cos", name = "cos", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, {t("\\cos")}),
-    s({ trig = "exp", name = "exp", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, {t("\\exp")}),
-    s({ trig = "log", name = "log", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, {t("\\log")}),
-    s({ trig = "ln", name = "ln", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, {t("\\ln")}),
-    s({ trig = "lg", name = "lg", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, {t("\\lg")}),
+    s({ trig = "pi", name = "pi", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone}, {t("\\pi ")}),
+    s({ trig = "sin", name = "sin", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone}, {t("\\sin ")}),
+    s({ trig = "tan", name = "tan" , snippetType = "autosnippet", wordTrig = false, condition = in_mathzone}, {t("\\tan ")}),
+    s({ trig = "cos", name = "cos", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, {t("\\cos ")}),
+    s({ trig = "exp", name = "exp", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, {t("\\exp ")}),
+    s({ trig = "log", name = "log", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, {t("\\log ")}),
+    s({ trig = "ln", name = "ln", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, {t("\\ln ")}),
+    s({ trig = "lg", name = "lg", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, {t("\\lg ")}),
 
     s({ trig = "arcsin", name = "arcsin", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone}, {t("\\arcsin ")}),
     s({ trig = "arctan", name = "arctan" , snippetType = "autosnippet", wordTrig = false, condition = in_mathzone}, {t("\\arctan ")}),
     s({ trig = "arcsec", name = "arcsec", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, {t("\\arcsec ")}),
-    s({ trig = "asin", name = "asin", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, {t("\\arcsin")}),
-    s({ trig = "atan", name = "atan", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, {t("\\arctan")}),
-    s({ trig = "asec", name = "asec", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, {t("\\arcsec")}),
+    s({ trig = "asin", name = "asin", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, {t("\\arcsin ")}),
+    s({ trig = "atan", name = "atan", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, {t("\\arctan ")}),
+    s({ trig = "asec", name = "asec", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, {t("\\arcsec ")}),
 
     -- Arrows and math
 
-	s({ trig = "rra", snippetType = "autosnippet", wordTrig = false }, { t("\\rightrightarrows") }),
-	s({ trig = ">=", snippetType = "autosnippet", wordTrig = false }, { t("\\geqslant") }),
-	s({ trig = "<=", snippetType = "autosnippet", wordTrig = false }, { t("\\leqslant") }),
-    s({ trig = "||", snippetType = "autosnippet", wordTrig = false }, { t("\\|") }),
+	s({ trig = "rra", snippetType = "autosnippet", wordTrig = false, condition = mz.math_no_backslash }, { t("\\rightrightarrows") }),
+	s({ trig = ">=", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\geqslant") }),
+	s({ trig = "<=", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\leqslant") }),
+    s({ trig = "||", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\|") }),
 
-	s({ trig = "EE", snippetType = "autosnippet", wordTrig = false }, { t("\\exists") }),
-	s({ trig = "AA", snippetType = "autosnippet", wordTrig = false }, { t("\\forall") }),
-	s({ trig = "OO", snippetType = "autosnippet", wordTrig = false }, { t("\\varnothing") }),
-    s({ trig = "opl", snippetType = "autosnippet", wordTrig = false }, { t("\\oplus") }),
-	s({ trig = "otim", snippetType = "autosnippet", wordTrig = false }, { t("\\otimes") }),
-	s({ trig = "par", snippetType = "autosnippet", wordTrig = false }, { t("\\partial") }),
+	s({ trig = "EE", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\exists ") }),
+	s({ trig = "AA", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\forall ") }),
+	s({ trig = "OO", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\varnothing") }),
+    s({ trig = "opl", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\oplus") }),
+	s({ trig = "otim", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\otimes") }),
+	s({ trig = "par", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\partial") }),
 
-	s({ trig = "RR", snippetType = "autosnippet", wordTrig = false }, { t("\\mathbb{R}") }),
-	s({ trig = "QQ", snippetType = "autosnippet", wordTrig = false }, { t("\\mathbb{Q}") }),
-	s({ trig = "CC", snippetType = "autosnippet", wordTrig = false }, { t("\\mathbb{C}") }),
-	s({ trig = "ZZ", snippetType = "autosnippet", wordTrig = false }, { t("\\mathbb{Z}") }),
-	s({ trig = "NN", snippetType = "autosnippet", wordTrig = false }, { t("\\mathbb{N}") }),
+	s({ trig = "RR", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\mathbb{R}") }),
+	s({ trig = "QQ", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\mathbb{Q}") }),
+	s({ trig = "CC", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\mathbb{C}") }),
+	s({ trig = "ZZ", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\mathbb{Z}") }),
+	s({ trig = "NN", snippetType = "autosnippet", wordTrig = false, condition = in_mathzone }, { t("\\mathbb{N}") }),
 
 	s(
 		{ trig = "cc", condition = in_mathzone, snippetType = "autosnippet", wordTrig = false },
@@ -139,8 +96,8 @@ return {
 	s({ trig = "nabl", condition = in_mathzone, snippetType = "autosnippet", wordTrig = false }, { t("\\nabla") }),
 	s({ trig = "xx", condition = in_mathzone, snippetType = "autosnippet", wordTrig = false }, { t("\\times") }),
 	s({ trig = "**", condition = in_mathzone, snippetType = "autosnippet", wordTrig = false }, { t("\\cdot") }),
-
-	s({ trig = "~~", condition = in_mathzone, snippetType = "autosnippet", wordTrig = false }, { t("\\tilde") }),
+	s({ trig = "bul", condition = in_mathzone, snippetType = "autosnippet", wordTrig = false }, { t("\\bullet") }),
+	s({ trig = "~~", condition = in_mathzone, snippetType = "autosnippet", wordTrig = false }, { t("\\tilde ") }),
 	
 	s(
 		{ trig = "mcal", condition = in_mathzone, snippetType = "autosnippet", wordTrig = false },
@@ -164,14 +121,20 @@ return {
 	-- s({ trig = "ld", condition = in_mathzone, snippetType = "autosnippet" }, { t("\\ldots") }),
 
 	-- limits, prods, etc
-	s(
+--	s(
+--		{ trig = "sum", snippetType = "autosnippet", condition = in_mathzone, wordTrig = false },
+--		fmta([[\sum\limits_{i=<>}^{<>} <>]], { i(1, "0"), i(2, "n"), i(3) })
+--	),
+s(
 		{ trig = "sum", snippetType = "autosnippet", condition = in_mathzone, wordTrig = false },
-		fmta([[\sum\limits_{i=<>}^{<>} <>]], { i(1, "0"), i(2, "n"), i(3) })
+		fmta([[\sum<>]], { i(1) })
 	),
 
+
+
 	s(
-		{ trig = "int", snippetType = "autosnippet", condition = in_mathzone },
-		fmta([[\int\limits_{<>}^{<>} <>]], { i(1, "a"), i(2, "b"), i(3) })
+		{ trig = "int", snippetType = "autosnippet", condition = in_mathzone, wordTrig = true},
+		fmta([[\int<>]], { i(1)}) --, i(2, "b"), i(3) })
 	),
 
 	s(
@@ -256,6 +219,8 @@ return {
     ),
  	s({ trig = "ии" }, fmta([[\textbf{<>}<>]], { i(1), i(2) })),
     s({ trig = "ит" }, fmta([[\textit{<>}<>]], { i(1), i(2) })),
+    s({ trig = "дш", snippetType = "autosnippet"},
+    fmta([[\li <>]], {i(1)})), 
 
 
 }

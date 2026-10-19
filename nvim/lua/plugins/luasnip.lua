@@ -5,11 +5,15 @@ local i = ls.insert_node
 local t = ls.text_node
 
 
-ls.config.set_config({
-	history = true, -- keep around last snippet local to jump back
+ls.setup({
+	-- keep around last snippet local to jump back (бывший history = true)
+	keep_roots = true,
+	link_roots = true,
+	link_children = true,
+	exit_roots = false,
 	enable_autosnippets = true,
-	store_selection_keys = "<C-L>",
-    --paths = {"~/AppData/Local/nvim/lua/snippets/"},
+	-- выделить текст, нажать <C-L>, затем триггер (lr(, lr|, rang) — текст попадёт внутрь
+	cut_selection_keys = "<C-L>",
 })
 
 require("luasnip.loaders.from_lua").load({ paths = {"~/.config/nvim/lua/snippets/"} })
@@ -17,7 +21,7 @@ require("luasnip.loaders.from_lua").load({ paths = {"~/.config/nvim/lua/snippets
 
 -- Expand or jump in insert mode
 vim.cmd([[
-imap <silent><expr> <C-K> luasnip#expand_or_jumpable() ? '<Plug>luasnip-expand-or-jump' : '<Tab>' 
+imap <silent><expr> <Tab> luasnip#expand_or_jumpable() ? '<Plug>luasnip-expand-or-jump' : '<Tab>' 
 
 "-- Jump forward through tabstops in visual mode
 

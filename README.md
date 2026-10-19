@@ -15,9 +15,9 @@ Gilles Castel's article https://castel.dev/post/lecture-notes-1/.
 Instead of python-based Ultisnips, I use Luasnip for the faster 
 operations. 
 
-**Frac snippets.** 
+**Frac snippets** 
 There is a built-in parenthesis parser in Lua which works 
-via regular expressions, so to achieve the 
+via regular expressions, so to impplement the 
 Castel's expansion logic
 
 `//	→	\frac{}{}`
@@ -54,12 +54,12 @@ s(
 ),
 ```
 
-- Frac for capturing a string up to the first space or dollar sign:
+- Frac for capturing a numerator (letters, numbers, \commands, ^, _, {}, ., '):
 
 ```
 s(
     {
-        trig = "([^%$%s]+)/",
+        trig = "([%w\\^_{}%.']*[%w}%.'])/",
         wordTrig = false,
         regTrig = true,
         snippetType = "autosnippet",
@@ -70,6 +70,8 @@ s(
          i(1)})
 ),
 ```
+
+(More simpler variant here is `trig = "([^%$%s]+)/"` - it captures a string up to the first space or dollar sign).
 
 - Frac for capturing parenthesises: 
 
